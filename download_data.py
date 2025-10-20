@@ -51,7 +51,7 @@ def main(
     )
 
     # Convert to JSON
-    output_path = Path(output_dir) / f"{language}.json"
+    output_path = Path(output_dir) / f"{language}.jsonl"
     filtered_dataset.to_json(output_path)
     logger.info(f"Saved filtered dataset to: {output_path}")
 
