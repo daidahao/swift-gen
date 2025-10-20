@@ -4,4 +4,33 @@ version = "0.1.0"
 description = "Code generation for Swift language"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "accelerate>=1.11.0",
+    "torch>=2.9.0",
+    "transformers>=4.57.1",
+]
+
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "C",  # Code style issues
+    "E",  # pycodestyle errors
+    "F",  # pyflakes issues
+    "I",  # Import formatting issues
+    "N",  # Naming convention issues
+    "W",  # pycodestyle warnings
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google" # Use Google style docstrings
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.3.0",
+    "pytest>=8.4.2",
+    "pytest-cov>=7.0.0",
+    "ruff>=0.14.1",
+]
