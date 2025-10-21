@@ -21,7 +21,7 @@ from datasets import Dataset, load_dataset
 from typer_config.decorators import use_yaml_config
 from typing_extensions import Annotated
 
-from swift_gen.constants import CACHE_DIR, DATA_DIR
+from swift_gen.constants import CACHE_DIR, TRAIN_DATA_DIR
 
 app = typer.Typer(pretty_exceptions_enable=False)
 
@@ -39,7 +39,7 @@ def main(
     ] = "Multilingual-Multimodal-NLP/McEval-Instruct",
     output_dir: Annotated[
         str, typer.Option(help="Output directory for downloaded data")
-    ] = str(DATA_DIR),
+    ] = str(TRAIN_DATA_DIR),
     cache_dir: Annotated[str, typer.Option(help="Cache directory for datasets")] = str(
         CACHE_DIR
     ),

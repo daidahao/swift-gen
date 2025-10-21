@@ -24,8 +24,8 @@ from typing_extensions import Annotated
 from swift_gen.constants import (
     CACHE_DIR,
     CHECKPOINTS_DIR,
-    DATA_DIR,
     FINAL_DIR,
+    TRAIN_DATA_DIR,
     CodeModel,
     CodeTokenizer,
 )
@@ -50,7 +50,7 @@ def main(
     ),
     data_dir: Annotated[
         str, typer.Option(help="Directory containing training data")
-    ] = str(DATA_DIR),
+    ] = str(TRAIN_DATA_DIR),
     language: Annotated[
         str, typer.Option(help="Programming language of the training data")
     ] = "swift",
