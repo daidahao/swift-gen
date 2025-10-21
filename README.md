@@ -10,3 +10,13 @@ uv run download_test_data.py
 ```sh
 uv run finetune.py
 ```
+
+### Inference
+```sh
+uv run inference.py --model_name_or_path <path_to_finetuned_model>
+```
+
+### Evaluate
+```sh
+uv run evaluate.py --model_name_or_path <path_to_finetuned_model>
+```

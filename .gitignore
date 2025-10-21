@@ -20,3 +20,6 @@ wheels/
 
 # Checkpoint files
 /checkpoints
+
+# Output files
+/outputs
