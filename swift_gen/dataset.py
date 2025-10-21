@@ -3,9 +3,8 @@ import logging
 from pathlib import Path
 from typing import Any, Sequence
 
-from torch.utils.data import Dataset
-
 from constants import IGNORE_TOKEN_ID, SYSTEM_MESSAGE, CodeTokenizer
+from torch.utils.data import Dataset
 
 logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s", level=logging.INFO
