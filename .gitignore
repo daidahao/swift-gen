@@ -12,5 +12,11 @@ wheels/
 # Cache files
 /.cache
 
+# Data files
+/data
+
 # macOS specific files
 .DS_Store
+
+# Checkpoint files
+/checkpoints

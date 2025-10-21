@@ -1,0 +1,149 @@
+#  Copyright (c) 2025, Zhihao Dai
+#  SPDX-License-Identifier: Apache-2
+#
+#  Licensed under the Apache License, Version 2.0 (the "License");
+#  you may not use this file except in compliance with the License.
+#  You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+#  Unless required by applicable law or agreed to in writing, software
+#  distributed under the License is distributed on an "AS IS" BASIS,
+#  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+#  See the License for the specific language governing permissions and
+#  limitations under the License.
+
+import logging
+from pathlib import Path
+
+import typer
+from transformers import Trainer, TrainingArguments
+from typer_config.decorators import use_yaml_config
+from typing_extensions import Annotated
+
+from constants import (
+    CACHE_DIR,
+    CHECKPOINTS_DIR,
+    DATA_DIR,
+    FINAL_DIR,
+    CodeModel,
+    CodeTokenizer,
+)
+from dataset import DataCollator, SupervisedDataset
+
+app = typer.Typer(pretty_exceptions_enable=False)
+
+logging.basicConfig(
+    format="%(asctime)s - %(levelname)s - %(message)s", level=logging.INFO
+)
+logger = logging.getLogger(__name__)
+
+
+@app.command()
+@use_yaml_config()
+def main(
+    pretrained_model_name_or_path: Annotated[
+        str, typer.Option(help="Pretrained model name or path")
+    ] = "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+    cache_dir: Annotated[str, typer.Option(help="Cache directory for models")] = str(
+        CACHE_DIR
+    ),
+    data_dir: Annotated[
+        str, typer.Option(help="Directory containing training data")
+    ] = str(DATA_DIR),
+    language: Annotated[
+        str, typer.Option(help="Programming language of the training data")
+    ] = "swift",
+    max_length: Annotated[
+        int, typer.Option(help="Maximum sequence length for training")
+    ] = 1024,
+    per_device_train_batch_size: Annotated[
+        int, typer.Option(help="Batch size per device during training")
+    ] = 4,
+    gradient_accumulation_steps: Annotated[
+        int, typer.Option(help="Number of gradient accumulation steps")
+    ] = 4,
+    optimizer: Annotated[
+        str, typer.Option(help="Optimizer to use during training")
+    ] = "adamw_torch_fused",
+    learning_rate: Annotated[
+        float, typer.Option(help="Learning rate for training")
+    ] = 1e-5,
+    lr_scheduler_type: Annotated[
+        str, typer.Option(help="Type of learning rate scheduler")
+    ] = "cosine",
+    save_steps: Annotated[
+        int, typer.Option(help="Number of steps between model saves")
+    ] = 10,
+    save_total_limit: Annotated[
+        int, typer.Option(help="Maximum number of saved checkpoints to keep")
+    ] = 2,
+    logging_steps: Annotated[
+        int, typer.Option(help="Number of steps between logging")
+    ] = 1,
+    num_train_epochs: Annotated[
+        int, typer.Option(help="Number of training epochs")
+    ] = 3,
+    warmup_steps: Annotated[int, typer.Option(help="Number of warmup steps")] = 10,
+    bf16: Annotated[bool, typer.Option(help="Use bf16 precision if available")] = True,
+    tf32: Annotated[bool, typer.Option(help="Use tf32 precision if available")] = False,
+    report_to: Annotated[
+        str, typer.Option(help="Where to report training metrics")
+    ] = "none",
+):
+    """Fine-tune the Qwen2 model on the specified local dataset."""
+    # Load model and tokenizer
+    model = CodeModel.from_pretrained(
+        pretrained_model_name_or_path,
+        dtype="auto",
+        device_map="auto",
+        cache_dir=cache_dir,
+    )
+    tokenizer: CodeTokenizer = CodeTokenizer.from_pretrained(
+        pretrained_model_name_or_path,
+        cache_dir=cache_dir,
+        model_max_length=max_length,
+        padding_side="right",
+    )
+
+    # Load training dataset
+    data_path = Path(data_dir) / f"{language}.jsonl"
+    train_dataset = SupervisedDataset(data_path)
+    data_collator = DataCollator(tokenizer)
+
+    # Set up training arguments
+    training_args = TrainingArguments(
+        per_device_train_batch_size=per_device_train_batch_size,
+        optim=optimizer,
+        gradient_accumulation_steps=gradient_accumulation_steps,
+        warmup_steps=warmup_steps,
+        num_train_epochs=num_train_epochs,
+        learning_rate=learning_rate,
+        lr_scheduler_type=lr_scheduler_type,
+        bf16=bf16,
+        tf32=tf32,
+        logging_steps=logging_steps,
+        output_dir=str(CHECKPOINTS_DIR),
+        save_total_limit=save_total_limit,
+        save_steps=save_steps,
+        report_to=report_to,
+        remove_unused_columns=False,
+    )
+
+    # Initialize Trainer
+    trainer = Trainer(
+        model=model,
+        train_dataset=train_dataset,
+        args=training_args,
+        data_collator=data_collator,
+    )
+
+    # Start training
+    trainer.train()
+
+    # Save the final model
+    trainer.save_model(str(FINAL_DIR))
+
+
+if __name__ == "__main__":
+    main()
