@@ -3,7 +3,7 @@ from pathlib import Path
 from transformers import Qwen2ForCausalLM as CodeModel
 from transformers import Qwen2Tokenizer as CodeTokenizer
 
-TEST_SUBSETS = [
+TEST_TASKS = [
     "completion",
     "explanation",
     "generation",

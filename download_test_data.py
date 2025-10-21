@@ -21,7 +21,7 @@ from datasets import Dataset, load_dataset
 from typer_config.decorators import use_yaml_config
 from typing_extensions import Annotated
 
-from swift_gen.constants import CACHE_DIR, TEST_DATA_DIR, TEST_SUBSETS
+from swift_gen.constants import CACHE_DIR, TEST_DATA_DIR, TEST_TASKS
 
 app = typer.Typer(pretty_exceptions_enable=False)
 
@@ -48,17 +48,17 @@ def main(
     ] = "swift",
 ):
     """Download dataset from the Hugging Face repository, filter by programming
-    language, and save to output directory. Defaults to McEval-Instruct dataset.
+    language, and save to output directory. Defaults to McEval dataset.
     """
-    for subset in TEST_SUBSETS:
+    for task in TEST_TASKS:
         # Load dataset from Hugging Face repository
         dataset: Dataset = load_dataset(
             repository,
-            name=subset,
+            name=task,
             cache_dir=cache_dir,
             split="test",
         )  # pyright: ignore[reportAssignmentType]
-        logger.info(f'Loaded "{subset}" subset size: {len(dataset)}')
+        logger.info(f'Loaded "{task}" task subset size: {len(dataset)}')
 
         # Filter dataset for Swift programming language
         language = language.lower()
@@ -70,7 +70,7 @@ def main(
         )
 
         # Convert to JSON
-        output_path = Path(output_dir) / subset / f"{language}.jsonl"
+        output_path = Path(output_dir) / task / f"{language}.jsonl"
         filtered_dataset.to_json(output_path)
         logger.info(f"Saved filtered subset to: {output_path}")
 
