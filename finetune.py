@@ -21,7 +21,7 @@ from transformers import Trainer, TrainingArguments
 from typer_config.decorators import use_yaml_config
 from typing_extensions import Annotated
 
-from constants import (
+from swift_gen.constants import (
     CACHE_DIR,
     CHECKPOINTS_DIR,
     DATA_DIR,
@@ -29,7 +29,7 @@ from constants import (
     CodeModel,
     CodeTokenizer,
 )
-from dataset import DataCollator, SupervisedDataset
+from swift_gen.dataset import DataCollator, SupervisedDataset
 
 app = typer.Typer(pretty_exceptions_enable=False)
 

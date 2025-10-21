@@ -3,7 +3,7 @@ from pathlib import Path
 from transformers import Qwen2ForCausalLM as CodeModel
 from transformers import Qwen2Tokenizer as CodeTokenizer
 
-ROOT_DIR = Path(__file__).parent
+ROOT_DIR = Path(__file__).parent.parent
 DATA_DIR = ROOT_DIR / "data"
 CACHE_DIR = ROOT_DIR / ".cache"
 CHECKPOINTS_DIR = ROOT_DIR / "checkpoints"

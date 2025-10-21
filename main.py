@@ -15,7 +15,7 @@
 
 from transformers import Qwen2ForCausalLM, Qwen2Tokenizer
 
-from constants import CACHE_DIR
+from swift_gen.constants import CACHE_DIR
 
 
 def main():

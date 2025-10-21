@@ -17,10 +17,11 @@ import logging
 from pathlib import Path
 
 import typer
-from constants import CACHE_DIR, DATA_DIR
 from datasets import Dataset, load_dataset
 from typer_config.decorators import use_yaml_config
 from typing_extensions import Annotated
+
+from swift_gen.constants import CACHE_DIR, DATA_DIR
 
 app = typer.Typer(pretty_exceptions_enable=False)
 
