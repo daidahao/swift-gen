@@ -3,6 +3,12 @@ from pathlib import Path
 from transformers import Qwen2ForCausalLM as CodeModel
 from transformers import Qwen2Tokenizer as CodeTokenizer
 
+TEST_SUBSETS = [
+    "completion",
+    "explanation",
+    "generation",
+]
+
 ROOT_DIR = Path(__file__).parent.parent
 
 # Data directories

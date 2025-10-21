@@ -2,10 +2,11 @@
 
 ### Download Data
 ```sh
-uv run python download_data.py
+uv run download_train_data.py
+uv run download_test_data.py
 ```
 
 ### Fine-tune Model
 ```sh
-uv run python finetune.py
+uv run finetune.py
 ```
