@@ -49,11 +49,13 @@ McEval provides high-quality verified instruction-solution pairs that can improv
 
 </details>
 
-## Fine-tune
+## Fine-tune Model
 
 With the data downloaded, we can now fine-tune the base model [`Qwen2.5-Coder-1.5B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct) for Swift code generation and explanation containing 998 instruction-solution pairs. Base model would be downloaded automatically at the start of the fine-tuning.
 
-Since the training dataset is small, it should take less than 10 minutes to fine-tune on a single NVIDIA 4090 GPU with 24GB VRAM. Try reducing the batch size or using a smaller base model like `-0.5B-Instruct` if having out-of-memory issues.
+Since the training dataset is small, it should take less than 30 minutes to fine-tune on a single GPU with more than 20 GB VRAM[^time]. Try reducing the batch size or using a smaller base model like `-0.5B-Instruct` if having out-of-memory issues.
+
+[^time]: Fine-tuning a `1.5B-Instruct` model took 7 minutes on a NVIDIA 4090 GPU with 24GB VRAM. Actual training time may vary based on hardware and optimisations applied.
 
 ```sh
 uv run finetune.py
