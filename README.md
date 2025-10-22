@@ -28,7 +28,7 @@ uv run download_test_data.py
 <details>
 <summary><strong>Other Language Support</strong></summary>
 
-While Swift-Gen focuses on Swift, you can use all the scripts in this repository for other programming languages as well. Simply pass a `--language` argument to the download, fine-tune, and inference scripts:
+While `Swift-Gen` focuses on Swift, we can use all the scripts in this repository for other programming languages as well. Simply pass a `--language` argument to the download, fine-tune, and inference scripts:
 
 ```sh
 # Download training data for Python
@@ -60,6 +60,20 @@ Since the training dataset is small, it should take less than 30 minutes to fine
 ```sh
 uv run finetune.py
 ```
+
+<details>
+<summary><strong>Choice of Model</strong></summary>
+
+There are many other code-specialised LLMs publicly available, including [Qwen3-Coder](https://huggingface.co/collections/Qwen/qwen3-coder) (30B/480B), [StarCoder 2](https://github.com/bigcode-project/starcoder2) (3B/7B/15B), [Code Llama](https://arxiv.org/abs/2308.12950) (7B/13B/34B/70B).
+Because most of those models are too large to fine-tune on a single GPU, `Swift-Gen` uses the 1.5B version of `Qwen2.5-Coder` to balance performance and resource requirements. Additionally, `Qwen2.5-Coder` series have shown strong performance on large-scale benchmarks like [BigCodeBench](https://huggingface.co/spaces/bigcode/bigcodebench-leaderboard).
+
+While `Swift-Gen` uses `Qwen2.5-Coder` as the base model, we can fine-tune other models as well instead by simply specifying the `--pretrained-model-name-or-path` argument:
+```sh
+# Fine-tune using Qwen3-Coder-30B-A3B-Instruct
+uv run finetune.py --pretrained-model-name-or-path "Qwen/Qwen3-Coder-30B-A3B-Instruct"
+```
+
+</details>
 
 <details>
 <summary><strong>Implementation and Optimisation</strong></summary>
