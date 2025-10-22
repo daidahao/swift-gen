@@ -13,8 +13,9 @@ uv run finetune.py
 
 ### Inference
 ```sh
-uv run inference.py --pretrained-model-name-or-path "Qwen/Qwen2.5-Coder-0.5B-Instruct" --output_dir ./outputs_qwen_2.5_coder_0.5b
+# Inference using the base model
 uv run inference.py --pretrained-model-name-or-path "Qwen/Qwen2.5-Coder-1.5B-Instruct" --output-dir ./outputs_qwen_2.5_coder_1.5b
+# Inference using the fine-tuned model (default)
 uv run inference.py
 ```
 
@@ -22,7 +23,7 @@ uv run inference.py
 
 <details>
 <summary>Generation - Swift/3</summary>
-<table>
+<table style="width:100%">
 <tr>
     <th>Instruction</th>
     <th>Solution</th>
@@ -152,6 +153,134 @@ This function should correctly compute the maximum number of words across all se
 </table>
 </details>
 
+<details>
+<summary>Explanation - Swift/14</summary>
+<table style="width:100%">
+<tr>
+    <th>Instruction</th>
+    <th>Docstring</th>
+</tr>
+<tr>
+    <td>
+
+```swift
+func canFormPairs(_ nums: [Int]) -> Bool {
+var countMap = [Int: Int]()
+
+for num in nums {
+countMap[num, default: 0] += 1
+}
+
+for (_, count) in countMap {
+if count % 2 != 0 {
+return false
+}
+}
+
+return true
+}
+```
+
+Provide a concise natural language description (docstring) of the Swift code in English using at most 500 characters.
+
+</td>
+    <td>
+
+
+Determines whether the array 'nums' can be divided into pairs such that each pair consists of equal elements.
+Each element must belong to exactly one pair.
+```
+>>> canFormPairs([1, 2, 2, 1])
+True // Can be divided into pairs (1,1) and (2,2).
+>>> canFormPairs([1, 2, 3, 4, 5, 6])
+False // Cannot form pairs with equal elements.
+```
+
+</td>
+</tr>
+<tr>
+    <th>Base Model Output</th>
+    <th>Finetuned Model Output</th>
+</tr>
+<tr>
+    <td>
+
+This function checks if an array of integers can be divided into pairs such that each pair sums up to zero. It uses a dictionary to keep track of the frequency of each number in the array. If any number appears an odd number of times, it means there's no way to form a pair with it, so the function returns `false`. Otherwise, it returns `true`. This solution efficiently determines the possibility of forming pairs without needing to sort or iterate through the array multiple times.
+
+</td>
+    <td>
+
+This function checks if an array of integers can be paired into pairs where each pair consists of identical elements. It uses a dictionary to count occurrences of each number. If any number has an odd count, it cannot form a pair, so the function returns `false`. Otherwise, all numbers have even counts and can form pairs, returning `true`.
+
+</td>
+</tr>
+</table>
+</details>
+
+<details>
+<summary>Explanation - Swift/11</summary>
+<table style="width:100%">
+<tr>
+    <th>Instruction</th>
+    <th>Docstring</th>
+</tr>
+<tr>
+    <td>
+
+```swift
+func removeAnagramWords(_ words: [String]) -> [String] {
+var result = words
+var i = 1
+while i < result.count {
+if isAnagram(result[i], result[i - 1]) {
+result.remove(at: i)
+} else {
+i += 1
+}
+}
+return result
+}
+
+func isAnagram(_ word1: String, _ word2: String) -> Bool {
+return word1.sorted() == word2.sorted()
+}
+```
+
+Provide a concise natural language description (docstring) of the Swift code in English using at most 500 characters.
+
+</td>
+    <td>
+
+
+Repeatedly removes an element from 'words' at index 'i' if 'words[i]' and 'words[i - 1]' are anagrams,
+until no such pairs are left. Returns the modified 'words' array.
+```
+>>> removeAnagramWords(["ab", "ba", "cd", "dc", "e"])
+["ab", "cd", "e"] // "ba" and "dc" are removed as they are anagrams of their previous elements.
+>>> removeAnagramWords(["abc", "cba", "bac", "acb"])
+["abc"] // Sequential removal of anagrams results in ["abc", "bac"], then ["abc"].
+```
+
+</td>
+</tr>
+<tr>
+    <th>Base Model Output</th>
+    <th>Finetuned Model Output</th>
+</tr>
+<tr>
+    <td>
+
+This Swift function `removeAnagramWords` takes an array of strings as input and returns a new array with any duplicate anagrams removed. It works by comparing each string with every other string in the array, sorting them alphabetically, and checking if they are equal. If two sorted versions of strings are equal, it means they are anagrams and should be removed from the array. The function iterates over the array starting from the second element and compares each pair of adjacent elements until all duplicates have been removed.
+
+</td>
+    <td>
+
+This function removes all anagrams from a given array of strings `words`. It does so by iterating through the list and checking if each string is an anagram of the previous one using the `isAnagram` function. If it is not an anagram, the current string is kept; otherwise, it is removed from the array. The process continues until no more anagrams can be found. The final array without any anagrams is returned.
+
+</td>
+</tr>
+</table>
+</details>
 
 ### Evaluate
 ```sh
