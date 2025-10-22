@@ -107,7 +107,6 @@ def main(
         pretrained_model_name_or_path,
         cache_dir=cache_dir,
         model_max_length=max_length,
-        padding_side="right",
     )
 
     # Load training dataset

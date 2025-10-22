@@ -5,7 +5,9 @@
 [![transformers](https://img.shields.io/badge/transformers-FFD21E.svg?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/docs/transformers/en/index)
 [![license](https://img.shields.io/badge/license-Apache--2.0-000088.svg?style=for-the-badge)](./LICENSE)
 
-Swift-Gen is a fine-tuned Qwen-2.5-Coder-1.5B model optimised for [Swift](https://swift.org/) code generation and explanation tasks. This repository contains all the scripts needed for data preparation, model fine-tuning, and inference.
+`Swift-Gen` is a fine-tuned Qwen-2.5-Coder-1.5B model optimised for [Swift](https://swift.org/) code generation and explanation tasks. This repository contains all the scripts needed for data preparation, model fine-tuning, and inference.
+
+While `Swift-Gen` is optimised for Swift and Qwen models, all scripts herein are flexible enough for use with other programming languages and base models. Simply specify the desired language and model arguments when running the scripts.
 
 ## Get Started
 
@@ -21,6 +23,7 @@ To facilitate model fine-tuning and evaluation, we would download the training a
 uv run download_train_data.py
 uv run download_test_data.py
 ```
+
 
 <details>
 <summary><strong>Other Language Support</strong></summary>
@@ -38,11 +41,83 @@ uv run inference.py --language javascript
 
 </details>
 
+<details>
+<summary><strong>Other Corpora</strong></summary>
 
-### Fine-tune Model
+While larger Swift corpora such as [The Stack](https://huggingface.co/datasets/bigcode/the-stack) and [v2](https://huggingface.co/datasets/bigcode/the-stack-v2) exist, they contain mostly source code files without paired instructions or solutions in natural languages and are more suitable for pre-training rather than fine-tuning.
+McEval provides high-quality verified instruction-solution pairs that can improve instruction-following capabilities and is suitable for supervised fine-tuning.
+
+</details>
+
+## Fine-tune
+
+With the data downloaded, we can now fine-tune the base model [`Qwen2.5-Coder-1.5B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct) for Swift code generation and explanation containing 998 instruction-solution pairs. Base model would be downloaded automatically at the start of the fine-tuning.
+
+Since the training dataset is small, it should take less than 10 minutes to fine-tune on a single NVIDIA 4090 GPU with 24GB VRAM. Try reducing the batch size or using a smaller base model like `-0.5B-Instruct` if having out-of-memory issues.
+
 ```sh
 uv run finetune.py
 ```
+
+<details>
+<summary><strong>Implementation and Optimisation</strong></summary>
+
+To implement the fine-tuning script, I first followed the SFT recommendations from [Qwen 2.5 Coder's repository](https://github.com/QwenLM/Qwen3-Coder).
+To enable efficient training on a single GPU, I applied some optimisation tweaks here:
+- Accumulated gradients every 16 steps to simulate a larger batch size with limited VRAM (effective batch size is $2 \times 16 = 32$).
+- Reduced the sequence length to 1024 tokens since most Swift instructions and solutions are short.
+- Warmed up initial learning rate to adapt to the new dataset gradually at the start of training.
+- Enforced left padding for instructions and right padding for solutions in tokenization to align with the autoregressive nature of the model.
+- Enabled the optimised `scaled_dot_product_attention` in PyTorch for faster and memory-efficient attention computation.
+- Reduced the training epochs to 3 since the dataset is small and to avoid overfitting.
+
+</details>
+
+<details>
+<summary><strong>Advanced Configuration</strong></summary>
+
+Many training hyper-parameters can be configured via command-line arguments. Run the following command to see all available options:
+```sh
+uv run finetune.py --help
+```
+
+```sh
+
+ Usage: finetune.py [OPTIONS]
+
+ Fine-tune the Qwen2 model on the specified local dataset.
+
+╭─ Options ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --pretrained-model-name-or-path                 TEXT     Pretrained model name or path [default: Qwen/Qwen2.5-Coder-1.5B-Instruct]     │
+│ --cache-dir                                     TEXT     Cache directory for models [default: ./swift-gen/.cache]                      │
+│ --data-dir                                      TEXT     Directory containing training data  [default: ./data/train]                   │
+│ --language                                      TEXT     Programming language of the training data [default: swift]                    │
+│ --max-length                                    INTEGER  Maximum sequence length for training [default: 1024]                          │
+│ --per-device-train-batch-size                   INTEGER  Batch size per device during training [default: 2]                            │
+│ --gradient-accumulation-steps                   INTEGER  Number of gradient accumulation steps [default: 16]                           │
+│ --optimizer                                     TEXT     Optimizer to use during training [default: adamw_torch_fused]                 │
+│ --learning-rate                                 FLOAT    Learning rate for training [default: 1e-05]                                   │
+│ --lr-scheduler-type                             TEXT     Type of learning rate scheduler [default: cosine]                             │
+│ --eval-steps                                    INTEGER  Number of steps between evaluations [default: 10]                             │
+│ --save-steps                                    INTEGER  Number of steps between model saves [default: 10]                             │
+│ --save-total-limit                              INTEGER  Maximum number of saved checkpoints to keep [default: 2]                      │
+│ --logging-steps                                 INTEGER  Number of steps between logging [default: 1]                                  │
+│ --num-train-epochs                              INTEGER  Number of training epochs [default: 3]                                        │
+│ --warmup-steps                                  INTEGER  Number of warmup steps [default: 10]                                          │
+│ --bf16                             --no-bf16             Use bf16 precision if available [default: no-bf16]                            │
+│ --tf32                             --no-tf32             Use tf32 precision if available [default: no-tf32]                            │
+│ --report-to                                     TEXT     Where to report training metrics [default: none]                              │
+│ --config                                        TEXT     Configuration file.                                                           │
+│ --install-completion                                     Install completion for the current shell.                                     │
+│ --show-completion                                        Show completion for the current shell, to copy it or customize the            │
+│                                                          installation.                                                                 │
+│ --help                                                   Show this message and exit.                                                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+```
+
+</details>
 
 ### Inference
 ```sh
