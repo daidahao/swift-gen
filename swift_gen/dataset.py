@@ -133,11 +133,17 @@ class DataCollator:
     def __init__(self, tokenizer: CodeTokenizer):
         self.tokenizer = tokenizer
 
-    def tokenize(self, texts: list[str], ignore_padding_tokens: bool = False):
+    def tokenize(
+        self,
+        texts: list[str],
+        padding_side: str = "right",
+        ignore_padding_tokens: bool = False,
+    ):
         results = self.tokenizer(
             texts,
             truncation=True,
             padding="max_length",
+            padding_side=padding_side,
             return_tensors="pt",
             return_length=True,
         )
@@ -170,7 +176,7 @@ class DataCollator:
         # Apply chat template and tokenize instructions
         instructions = [item["instruction"] for item in batch]
         messages = self.apply_chat_template(instructions)
-        input_ids, attention_mask = self.tokenize(messages)
+        input_ids, attention_mask = self.tokenize(messages, padding_side="left")
 
         if "output" not in batch[0]:
             return {

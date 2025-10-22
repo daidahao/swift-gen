@@ -86,7 +86,7 @@ def main(
     ] = 1,
     num_train_epochs: Annotated[
         int, typer.Option(help="Number of training epochs")
-    ] = 10,
+    ] = 5,
     warmup_steps: Annotated[int, typer.Option(help="Number of warmup steps")] = 10,
     bf16: Annotated[bool, typer.Option(help="Use bf16 precision if available")] = False,
     tf32: Annotated[bool, typer.Option(help="Use tf32 precision if available")] = False,
