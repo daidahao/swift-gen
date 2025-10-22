@@ -13,7 +13,6 @@ dependencies = [
     "typer-config>=1.4.2",
 ]
 
-
 [tool.ruff]
 line-length = 88
 

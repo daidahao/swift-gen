@@ -44,7 +44,7 @@ logger = logging.getLogger(__name__)
 def main(
     pretrained_model_name_or_path: Annotated[
         str, typer.Option(help="Pretrained model name or path")
-    ] = "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+    ] = "Qwen/Qwen2.5-Coder-1.5B-Instruct",
     cache_dir: Annotated[str, typer.Option(help="Cache directory for models")] = str(
         CACHE_DIR
     ),
@@ -59,7 +59,7 @@ def main(
     ] = 1024,
     per_device_train_batch_size: Annotated[
         int, typer.Option(help="Batch size per device during training")
-    ] = 4,
+    ] = 1,
     gradient_accumulation_steps: Annotated[
         int, typer.Option(help="Number of gradient accumulation steps")
     ] = 16,
@@ -86,7 +86,7 @@ def main(
     ] = 1,
     num_train_epochs: Annotated[
         int, typer.Option(help="Number of training epochs")
-    ] = 5,
+    ] = 3,
     warmup_steps: Annotated[int, typer.Option(help="Number of warmup steps")] = 10,
     bf16: Annotated[bool, typer.Option(help="Use bf16 precision if available")] = False,
     tf32: Annotated[bool, typer.Option(help="Use tf32 precision if available")] = False,
