@@ -1,7 +1,7 @@
 import json
 import logging
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Literal, Sequence
 
 from torch.utils.data import DataLoader, Dataset
 
@@ -53,7 +53,12 @@ class GeneratedWriter:
 class SupervisedDataset(Dataset):
     """A simple Dataset wrapper for supervised fine-tuning."""
 
-    def __init__(self, file_path: Path, is_training: bool = True):
+    def __init__(
+        self,
+        file_path: Path,
+        mode: Literal["train", "val", "test"] = "train",
+        split_ratio: float = 0.8,
+    ):
         """Initialize the dataset from a JSONL file.
 
         Note: We do not perform tokenization here since the tokenizer is applied
@@ -64,7 +69,8 @@ class SupervisedDataset(Dataset):
         """
         super().__init__()
         self.file_path = file_path
-        self.is_training = is_training
+        self.mode = mode
+        self.split_ratio = split_ratio
 
         # Load data
         self.items = self.load_items()
@@ -74,7 +80,7 @@ class SupervisedDataset(Dataset):
         self.outputs = []
         for item in self.items:
             self.instructions.append(item["instruction"].strip())
-            if self.is_training:
+            if self.mode in ["train", "val"]:
                 self.outputs.append(item["output"].strip())
         logger.info(f"Loaded {len(self.instructions)} examples from {file_path}.")
 
@@ -83,13 +89,21 @@ class SupervisedDataset(Dataset):
         with self.file_path.open("r", encoding="utf-8") as f:
             for line in f:
                 items.append(json.loads(line))
+
+        # Split the dataset into train and val sets
+        if self.mode in ["train", "val"]:
+            split_index = int(len(items) * self.split_ratio)
+            if self.mode == "train":
+                items = items[:split_index]
+            else:
+                items = items[split_index:]
         return items
 
     def __len__(self):
         return len(self.instructions)
 
     def __getitem__(self, idx):
-        if self.is_training:
+        if self.mode in ["train", "val"]:
             return {
                 "instruction": self.instructions[idx],
                 "output": self.outputs[idx],
@@ -127,15 +141,12 @@ class DataCollator:
             return_tensors="pt",
             return_length=True,
         )
-        input_ids = results.input_ids
+        input_ids = results.input_ids.clone()
+        for i, length in enumerate(results.length):
+            # Ignore padding tokens in the labels if specified
+            if ignore_padding_tokens:
+                input_ids[i, length:] = IGNORE_TOKEN_ID
         attention_mask = results.attention_mask
-
-        # Ignore padding tokens in the labels if specified
-        if ignore_padding_tokens:
-            labels = input_ids.clone()
-            for i, length in enumerate(results.length):
-                labels[i, length:] = IGNORE_TOKEN_ID
-            return labels
 
         return input_ids, attention_mask
 
@@ -169,9 +180,10 @@ class DataCollator:
 
         # Tokenize outputs (chat template is not needed here)
         outputs = [item["output"] for item in batch]
-        labels = self.tokenize(outputs, ignore_padding_tokens=True)
+        labels, _ = self.tokenize(outputs, ignore_padding_tokens=True)
 
         return {
             "input_ids": input_ids,
+            "attention_mask": attention_mask,
             "labels": labels,
         }

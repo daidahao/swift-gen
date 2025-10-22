@@ -62,7 +62,7 @@ def main(
     ] = 4,
     gradient_accumulation_steps: Annotated[
         int, typer.Option(help="Number of gradient accumulation steps")
-    ] = 4,
+    ] = 16,
     optimizer: Annotated[
         str, typer.Option(help="Optimizer to use during training")
     ] = "adamw_torch_fused",
@@ -72,6 +72,9 @@ def main(
     lr_scheduler_type: Annotated[
         str, typer.Option(help="Type of learning rate scheduler")
     ] = "cosine",
+    eval_steps: Annotated[
+        int, typer.Option(help="Number of steps between evaluations")
+    ] = 10,
     save_steps: Annotated[
         int, typer.Option(help="Number of steps between model saves")
     ] = 10,
@@ -83,9 +86,9 @@ def main(
     ] = 1,
     num_train_epochs: Annotated[
         int, typer.Option(help="Number of training epochs")
-    ] = 3,
+    ] = 10,
     warmup_steps: Annotated[int, typer.Option(help="Number of warmup steps")] = 10,
-    bf16: Annotated[bool, typer.Option(help="Use bf16 precision if available")] = True,
+    bf16: Annotated[bool, typer.Option(help="Use bf16 precision if available")] = False,
     tf32: Annotated[bool, typer.Option(help="Use tf32 precision if available")] = False,
     report_to: Annotated[
         str, typer.Option(help="Where to report training metrics")
@@ -108,7 +111,8 @@ def main(
 
     # Load training dataset
     data_path = Path(data_dir) / f"{language}.jsonl"
-    train_dataset = SupervisedDataset(data_path)
+    train_dataset = SupervisedDataset(data_path, mode="train")
+    eval_dataset = SupervisedDataset(data_path, mode="val")
     data_collator = DataCollator(tokenizer)
 
     # Set up training arguments
@@ -125,15 +129,19 @@ def main(
         logging_steps=logging_steps,
         output_dir=str(CHECKPOINTS_DIR),
         save_total_limit=save_total_limit,
+        eval_strategy="steps",
+        eval_steps=eval_steps,
         save_steps=save_steps,
         report_to=report_to,
         remove_unused_columns=False,
+        load_best_model_at_end=True,
     )
 
     # Initialize Trainer
     trainer = Trainer(
         model=model,
         train_dataset=train_dataset,
+        eval_dataset=eval_dataset,
         args=training_args,
         data_collator=data_collator,
     )
@@ -146,4 +154,4 @@ def main(
 
 
 if __name__ == "__main__":
-    main()
+    app()

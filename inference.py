@@ -24,6 +24,7 @@ from typing_extensions import Annotated
 
 from swift_gen.constants import (
     CACHE_DIR,
+    FINAL_DIR,
     OUTPUT_DIR,
     TEST_DATA_DIR,
     TEST_TASKS,
@@ -45,7 +46,7 @@ logger = logging.getLogger(__name__)
 def main(
     pretrained_model_name_or_path: Annotated[
         str, typer.Option(help="Pretrained model name or path")
-    ] = "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+    ] = str(FINAL_DIR),
     cache_dir: Annotated[str, typer.Option(help="Cache directory for models")] = str(
         CACHE_DIR
     ),
@@ -67,7 +68,10 @@ def main(
     ] = 1024,
     per_device_eval_batch_size: Annotated[
         int, typer.Option(help="Batch size per device during evaluation")
-    ] = 4,
+    ] = 32,
+    use_flash_attention: Annotated[
+        bool, typer.Option(help="Whether to use flash attention if available")
+    ] = True,
 ):
     """Run the inference on test data and save the generated outputs."""
     # Load model and tokenizer
@@ -90,7 +94,7 @@ def main(
 
         # Load test dataset and create data loader
         data_path = Path(data_dir) / task / f"{language}.jsonl"
-        test_dataset = SupervisedDataset(data_path, is_training=False)
+        test_dataset = SupervisedDataset(data_path, mode="test")
         data_collator = DataCollator(tokenizer)
         data_loader = test_dataset.create_data_loader(
             data_collator=data_collator,
@@ -103,7 +107,7 @@ def main(
         generated_writer = test_dataset.create_writer(output_path)
 
         # Run inference and collect generated outputs
-        for batch in tqdm(data_loader, desc=f"Evaluating {task}"):
+        for batch in tqdm(data_loader, desc=f"Generating {task}"):
             # Move batch to the appropriate device
             input_ids = batch["input_ids"].to(model.device)
             attention_mask = batch["attention_mask"].to(model.device)
@@ -113,7 +117,7 @@ def main(
                 generated_ids = model.generate(
                     input_ids=input_ids,
                     attention_mask=attention_mask,
-                    max_new_tokens=512,
+                    max_new_tokens=max_length,
                 )
 
             # Get only the generated part

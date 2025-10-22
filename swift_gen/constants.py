@@ -4,9 +4,9 @@ from transformers import Qwen2ForCausalLM as CodeModel
 from transformers import Qwen2Tokenizer as CodeTokenizer
 
 TEST_TASKS = [
-    "completion",
-    "explanation",
     "generation",
+    "explanation",
+    "completion",
 ]
 
 ROOT_DIR = Path(__file__).parent.parent
