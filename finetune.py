@@ -59,7 +59,7 @@ def main(
     ] = 1024,
     per_device_train_batch_size: Annotated[
         int, typer.Option(help="Batch size per device during training")
-    ] = 1,
+    ] = 2,
     gradient_accumulation_steps: Annotated[
         int, typer.Option(help="Number of gradient accumulation steps")
     ] = 16,
@@ -101,6 +101,7 @@ def main(
         dtype="auto",
         device_map="auto",
         cache_dir=cache_dir,
+        attn_implementation="sdpa",
     )
     tokenizer: CodeTokenizer = CodeTokenizer.from_pretrained(
         pretrained_model_name_or_path,
