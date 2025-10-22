@@ -27,7 +27,7 @@ FINAL_DIR = CHECKPOINTS_DIR / "final"
 OUTPUT_DIR = ROOT_DIR / "outputs"
 
 IGNORE_TOKEN_ID = -100
-SYSTEM_MESSAGE = "You are Qwen, created by Alibaba Cloud. You are a helpful assistant."
+SYSTEM_MESSAGE = "You are a helpful assistant."
 
 __all__ = [
     "DATA_DIR",

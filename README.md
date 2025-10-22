@@ -1,10 +1,43 @@
-# Project
+# Swift-Gen
+
+[![python](https://img.shields.io/badge/Python-3.13+-3776AB.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![pytorch](https://img.shields.io/badge/PyTorch-EE4C2C.svg?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/get-started/locally/)
+[![transformers](https://img.shields.io/badge/transformers-FFD21E.svg?style=for-the-badge&logo=huggingface&logoColor=white)](https://huggingface.co/docs/transformers/en/index)
+[![license](https://img.shields.io/badge/license-Apache--2.0-000088.svg?style=for-the-badge)](./LICENSE)
+
+Swift-Gen is a fine-tuned Qwen-2.5-Coder-1.5B model optimised for [Swift](https://swift.org/) code generation and explanation tasks. This repository contains all the scripts needed for data preparation, model fine-tuning, and inference.
+
+## Get Started
+
+### Setup Environment
+Install [uv](https://docs.astral.sh/uv/), a modern Python package manager, for rapid environment setup.
+```sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
 
 ### Download Data
+To facilitate model fine-tuning and evaluation, we would download the training and test data of [McEval](https://mceval.github.io). McEval is large a public benchmark and corpus for code generation and explanation in 40 programming languages including Swift.
 ```sh
 uv run download_train_data.py
 uv run download_test_data.py
 ```
+
+<details>
+<summary><strong>Other Language Support</strong></summary>
+
+While Swift-Gen focuses on Swift, you can use all the scripts in this repository for other programming languages as well. Simply pass a `--language` argument to the download, fine-tune, and inference scripts:
+
+```sh
+# Download training data for Python
+uv run download_train_data.py --language python
+# Fine-tune model for Java
+uv run finetune.py --language java
+# Inference for JavaScript
+uv run inference.py --language javascript
+```
+
+</details>
+
 
 ### Fine-tune Model
 ```sh
