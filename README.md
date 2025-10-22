@@ -7,7 +7,7 @@
 
 `Swift-Gen` is a fine-tuned Qwen-2.5-Coder-1.5B model optimised for [Swift](https://swift.org/) code generation and explanation tasks. This repository contains all the scripts needed for data preparation, model fine-tuning, and inference.
 
-While `Swift-Gen` is optimised for Swift and Qwen models, all scripts herein are flexible enough for use with other programming languages and base models. Simply specify the desired language and model arguments when running the scripts.
+While `Swift-Gen` is optimised for Swift language and Qwen models, all scripts herein are flexible enough for use with other programming languages and base models. Simply specify the desired language and model arguments when running the scripts.
 
 ## Get Started
 
@@ -53,13 +53,15 @@ McEval provides high-quality verified instruction-solution pairs that can improv
 
 With the data downloaded, we can now fine-tune the base model [`Qwen2.5-Coder-1.5B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct) for Swift code generation and explanation containing 998 instruction-solution pairs. Base model would be downloaded automatically at the start of the fine-tuning.
 
+```sh
+uv run finetune.py
+```
+
 Since the training dataset is small, it should take less than 30 minutes to fine-tune on a single GPU with more than 20 GB VRAM[^time]. Try reducing the batch size or using a smaller base model like `-0.5B-Instruct` if having out-of-memory issues.
 
 [^time]: Fine-tuning a `1.5B-Instruct` model took 7 minutes on a NVIDIA 4090 GPU with 24GB VRAM. Actual training time may vary based on hardware and optimisations applied.
 
-```sh
-uv run finetune.py
-```
+By default, the fine-tuned model would be saved to [`./checkpoints/final`](./checkpoints/final) folder. Model configuration, safetensor weights, and tokenizer files are located there.
 
 <details>
 <summary><strong>Choice of Model</strong></summary>
@@ -84,7 +86,7 @@ To enable efficient training on a single GPU, I applied some optimisation tweaks
 - Reduced the sequence length to 1024 tokens since most Swift instructions and solutions are short.
 - Warmed up initial learning rate to adapt to the new dataset gradually at the start of training.
 - Enforced left padding for instructions and right padding for solutions in tokenization to align with the autoregressive nature of the model.
-- Enabled the optimised `scaled_dot_product_attention` in PyTorch for faster and memory-efficient attention computation.
+- Used the optimised `scaled_dot_product_attention()` in PyTorch for faster and memory-efficient attention computation. Flash attention v2 is enabled on supported hardware.
 - Reduced the training epochs to 3 since the dataset is small and to avoid overfitting.
 
 </details>
@@ -135,13 +137,26 @@ uv run finetune.py --help
 
 </details>
 
-### Inference
+## Inference
 ```sh
-# Inference using the base model
-uv run inference.py --pretrained-model-name-or-path "Qwen/Qwen2.5-Coder-1.5B-Instruct" --output-dir ./outputs_qwen_2.5_coder_1.5b
-# Inference using the fine-tuned model (default)
 uv run inference.py
 ```
+
+### Usage
+
+### Custom Inference
+
+<details>
+<summary><strong>Base Model Inference</strong></summary>
+
+```sh
+# Inference using the base model
+uv run inference.py \
+--pretrained-model-name-or-path "Qwen/Qwen2.5-Coder-1.5B-Instruct" \
+--output-dir ./outputs_qwen_2.5_coder_1.5b
+```
+
+</details>
 
 ### Examples
 
