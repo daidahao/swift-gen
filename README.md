@@ -22,7 +22,7 @@ uv run inference.py
 
 <details>
 <summary>Generation - Swift/3</summary>
-<table style="width:100%">
+<table>
 <tr>
     <th>Instruction</th>
     <th>Solution</th>
