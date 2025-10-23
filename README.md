@@ -216,7 +216,7 @@ Prepare a `swift.jsonl` file in the [`./data/test/custom`](./data/test/custom) f
 
 </details>
 
-<details open>
+<details>
 <summary><strong>Run Inference</strong></summary>
 
 Run the inference script specifying the custom task:
