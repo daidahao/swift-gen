@@ -139,18 +139,12 @@ uv run finetune.py --help
 
 ## Inference
 
+### Default Inference
+
 Once the model is fine-tuned, we can run inference on the McEval test data, including Swift code generation, explanation, and completion tasks.
 ```sh
 uv run inference.py
 ```
-
-`Swift-Gen` also provides a `generate()` method for producing a single response from an instruction:
-```python
-from swift_gen import generate
-
-generate("Design a SwiftUI application that simulates a simple phone dialer interface.")
-```
-
 
 <details>
 <summary><strong>Inference Outputs</strong></summary>
@@ -168,10 +162,36 @@ Each line of a `jsonl` file is a JSON object that contains instruction, solution
 
 </details>
 
+
+<details>
+<summary><strong>Base Model Inference</strong></summary>
+
+For comparsion, we can run inference using the base model as well:
+
+```sh
+# Inference using the base model
+uv run inference.py \
+--pretrained-model-name-or-path "Qwen/Qwen2.5-Coder-1.5B-Instruct" \
+--output-dir ./outputs_qwen_2.5_coder_1.5b
+```
+
+</details>
+
+
+### Single Instruction Inference
+
+`Swift-Gen` also provides a `generate()` method for producing a single response from an instruction:
+```python
+from swift_gen import generate
+
+generate("Design a SwiftUI application that simulates a simple phone dialer interface.")
+```
+
+
 <details>
 <summary><strong>Advanced Options</strong></summary>
 
-We can also configure the model used and maximum reponse length via method arguments. For example:
+We can also configure the model used and maximum reponse length via `generate()` method arguments. For example:
 ```python
 # Use pre-trained `1.5B-Instruct` and max length 512
 generate(
@@ -183,26 +203,7 @@ generate(
 
 </details>
 
-<details>
-<summary><strong>Custom Inference</strong></summary>
-
-</details>
-
-### Usage
-
 ### Custom Inference
-
-<details>
-<summary><strong>Base Model Inference</strong></summary>
-
-```sh
-# Inference using the base model
-uv run inference.py \
---pretrained-model-name-or-path "Qwen/Qwen2.5-Coder-1.5B-Instruct" \
---output-dir ./outputs_qwen_2.5_coder_1.5b
-```
-
-</details>
 
 ### Examples
 
