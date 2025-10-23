@@ -138,9 +138,55 @@ uv run finetune.py --help
 </details>
 
 ## Inference
+
+Once the model is fine-tuned, we can run inference on the McEval test data, including Swift code generation, explanation, and completion tasks.
 ```sh
 uv run inference.py
 ```
+
+`Swift-Gen` also provides a `generate()` method for producing a single response from an instruction:
+```python
+from swift_gen import generate
+
+generate("Design a SwiftUI application that simulates a simple phone dialer interface.")
+```
+
+
+<details>
+<summary><strong>Inference Outputs</strong></summary>
+
+The inference outputs would be saved to [`./outputs/{task}/swift.jsonl`](./outputs/generation/swift.jsonl).
+Each line of a `jsonl` file is a JSON object that contains instruction, solution, and generated response:
+```json
+{
+    "task_id": "Swift/3",
+    "instruction": "Write a Swift function `func maxWordCount(_ sentences: [String]) -> Int {` to ...",
+    "generation": "Certainly! Below is the Swift function `maxWordCount` that ..."
+    ...
+}
+```
+
+</details>
+
+<details>
+<summary><strong>Advanced Options</strong></summary>
+
+We can also configure the model used and maximum reponse length via method arguments. For example:
+```python
+# Use pre-trained `1.5B-Instruct` and max length 512
+generate(
+    instruction=...,
+    model_name_or_path="Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    max_new_tokens=512,
+)
+```
+
+</details>
+
+<details>
+<summary><strong>Custom Inference</strong></summary>
+
+</details>
 
 ### Usage
 

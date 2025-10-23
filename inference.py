@@ -69,9 +69,6 @@ def main(
     per_device_eval_batch_size: Annotated[
         int, typer.Option(help="Batch size per device during evaluation")
     ] = 32,
-    use_flash_attention: Annotated[
-        bool, typer.Option(help="Whether to use flash attention if available")
-    ] = True,
 ):
     """Run the inference on test data and save the generated outputs."""
     # Load model and tokenizer
@@ -80,6 +77,7 @@ def main(
         dtype="auto",
         device_map="auto",
         cache_dir=cache_dir,
+        attn_implementation="sdpa",
     )
     model.eval()
     tokenizer: CodeTokenizer = CodeTokenizer.from_pretrained(
