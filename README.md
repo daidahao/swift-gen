@@ -229,7 +229,13 @@ The inference outputs would be saved to [`./outputs/custom/swift.jsonl`](./outpu
 </details>
 
 
-### Examples
+## Results
+
+`Swift-Gen` demonstrates improved performance over the base model on McEval benchmark for Swift code generation and explanation.
+For code generation, `Swift-Gen` shows less missing symbols, better syntactic correctness and structural accuracy.
+For code explanation, `Swift-Gen` provides more accurate and detailed explanations of Swift code snippets.
+
+Here we provide some example outputs from both the base and fine-tuned models:
 
 <details>
 <summary>Generation - Swift/3</summary>
@@ -492,7 +498,25 @@ This function removes all anagrams from a given array of strings `words`. It doe
 </table>
 </details>
 
+<!--
 ### Evaluate
 ```sh
 uv run evaluate.py --model_name_or_path <path_to_finetuned_model>
+``` -->
+
+
+## Citation
+If you find `Swift-Gen` useful, please consider citing this repository:
 ```
+@software{dai2025swiftgen,
+    author = {Dai, Zhihao},
+    month = oct,
+    title = {{Swift-Gen: A Swift Code Generation Library}},
+    url = {https://github.com/daidahao/swift-gen},
+    version = {0.0.1},
+    year = {2025}
+}
+```
+
+## License
+This project is licensed under Apache-2.0. See [LICENSE](./LICENSE) for details.
