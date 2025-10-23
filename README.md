@@ -204,6 +204,30 @@ generate(
 </details>
 
 ### Custom Inference
+We can also run inference on custom instructions in batches.
+
+<details>
+<summary><strong>Prepare Data</strong></summary>
+
+Prepare a `swift.jsonl` file in the [`./data/test/custom`](./data/test/custom) folder. Each line should be a JSON object with `task_id` and `instruction` fields:
+```json
+{"task_id": "Swift/Custom1", "instruction": "Create a SwiftUI view that displays a contacts list."}
+```
+
+</details>
+
+<details open>
+<summary><strong>Run Inference</strong></summary>
+
+Run the inference script specifying the custom task:
+```sh
+uv run inference.py --tasks custom
+```
+The inference outputs would be saved to [`./outputs/custom/swift.jsonl`](./outputs/custom/swift.jsonl).
+
+
+</details>
+
 
 ### Examples
 
