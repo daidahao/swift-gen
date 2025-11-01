@@ -15,6 +15,7 @@ ROOT_DIR = Path(__file__).parent.parent
 DATA_DIR = ROOT_DIR / "data"
 TRAIN_DATA_DIR = DATA_DIR / "train"
 TEST_DATA_DIR = DATA_DIR / "test"
+STACKOVERFLOW_DATA_DIR = DATA_DIR / "stackoverflow"
 
 # Cache directory for Hugging Face models
 CACHE_DIR = ROOT_DIR / ".cache"
