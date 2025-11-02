@@ -51,6 +51,9 @@ def main(
     data_dir: Annotated[
         str, typer.Option(help="Directory containing training data")
     ] = str(TRAIN_DATA_DIR),
+    split_ratio: Annotated[
+        float, typer.Option(help="Train/validation split ratio")
+    ] = 0.8,
     language: Annotated[
         str, typer.Option(help="Programming language of the training data")
     ] = "swift",
@@ -111,8 +114,8 @@ def main(
 
     # Load training dataset
     data_path = Path(data_dir) / f"{language}.jsonl"
-    train_dataset = SupervisedDataset(data_path, mode="train")
-    eval_dataset = SupervisedDataset(data_path, mode="val")
+    train_dataset = SupervisedDataset(data_path, mode="train", split_ratio=split_ratio)
+    eval_dataset = SupervisedDataset(data_path, mode="val", split_ratio=split_ratio)
     data_collator = DataCollator(tokenizer)
 
     # Set up training arguments
